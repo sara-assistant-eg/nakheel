@@ -1,0 +1,15 @@
+# Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+# Android/iOS
+android/.gradle/
+ios/Pods/
+# secrets
+*.env
+*.keystore
