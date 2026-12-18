@@ -1,7 +1,7 @@
 name: nakheel
 description: "نخيل — تشخيص أمراض نخيل البلح لمشتل واحد في أسوان."
 publish_to: 'none'
-version: 0.1.0
+version: 0.1.0+1
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -11,19 +11,6 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  cupertino_icons: ^1.0.8
-
-  # UI / state
-  google_fonts: ^6.2.1        # خط Cairo
-  flutter_riverpod: ^2.5.1    # إدارة الحالة
-
-  # الكاميرا والصور
-  image_picker: ^1.1.2
-  image: ^4.2.0               # ضغط الصورة قبل الرفع
-
-  # الشبكة والباك-إند
-  dio: ^5.7.0
-  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
@@ -32,5 +19,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/images/
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf

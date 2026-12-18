@@ -6,6 +6,7 @@ class AppColors {
   static const g800 = Color(0xFF0F3A2B);
   static const g700 = Color(0xFF14503B);
   static const g600 = Color(0xFF1B6A4C);
+  static const g500 = Color(0xFF22845E);
   static const g100 = Color(0xFFDCEBE2);
   static const sand = Color(0xFFFBF7EF);
   static const sand2 = Color(0xFFF2E9D8);

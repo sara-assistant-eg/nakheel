@@ -44,10 +44,14 @@ class DiagnosisScreen extends StatelessWidget {
               children: [
                 const _AppBar(),
                 const _Photo(),
-                _ResultCard(
-                  d: _mock,
-                  onOrder: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const OrderScreen()),
+                // الكارت بيتداخل فوق الصورة 26 بكسل زي التصميم.
+                Transform.translate(
+                  offset: const Offset(0, -26),
+                  child: _ResultCard(
+                    d: _mock,
+                    onOrder: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const OrderScreen()),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 130),
@@ -132,7 +136,7 @@ class _ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, -26, 20, 0),
+      margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,

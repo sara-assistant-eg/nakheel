@@ -55,7 +55,7 @@ class CameraScreen extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: Colors.white,
                       boxShadow: [
-                        BoxShadow(color: Colors.white.withValues(alpha: .28), spreadRadius: 5),
+                        BoxShadow(color: Colors.white.withOpacity(0.28), spreadRadius: 5),
                       ],
                     ),
                     alignment: Alignment.center,
@@ -113,9 +113,9 @@ class _GlassButton extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .16),
+        color: Colors.white.withOpacity(0.16),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: .22)),
+        border: Border.all(color: Colors.white.withOpacity(0.22)),
       ),
       child: Icon(icon, color: Colors.white, size: 18),
     );
@@ -133,7 +133,7 @@ class _SideButton extends StatelessWidget {
       width: 52,
       height: 52,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .18),
+        color: Colors.white.withOpacity(0.18),
         borderRadius: BorderRadius.circular(17),
       ),
       child: Icon(icon, color: Colors.white, size: 20),
@@ -159,7 +159,7 @@ class _ReticlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = Colors.white.withValues(alpha: .95)
+      ..color = Colors.white.withOpacity(0.95)
       ..strokeWidth = 3.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
