@@ -116,9 +116,14 @@ void main() {
     await tester.pump();
     await tester.pump();
     await tester.pump();
-    // المحرك بيقرا ملف من الديسك، فلازم وقت حقيقي يمشي
-    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 600)));
-    await tester.pump();
+    // المحرك بيقرا ملف من الديسك ويفك الصورة، والوقت بيختلف من ماكينة لماكينة:
+    // بنستنى لحد ما النتيجة تتسجل، بحد أقصى 10 ثواني.
+    var waited = 0;
+    while (store.diagnoses.isEmpty && waited < 10000) {
+      await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 200)));
+      await tester.pump();
+      waited += 200;
+    }
     await tester.pump(const Duration(milliseconds: 300));
     // مفيش pumpAndSettle هنا: سبينر التحميل بيلف للأبد لو النتيجة اتأخرت
     expect(store.diagnoses, hasLength(1));
