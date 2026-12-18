@@ -108,14 +108,28 @@ class _AuthFieldState extends State<AuthField> {
           hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFFB6BFB8)),
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
           suffixIcon: widget.obscure
-              ? IconButton(
-                  tooltip: _hidden ? 'إظهار كلمة السر' : 'إخفاء كلمة السر',
-                  icon: Icon(
-                    _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                    size: 20,
-                    color: AppColors.muted,
-                  ),
+              ? TextButton(
                   onPressed: () => setState(() => _hidden = !_hidden),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(56, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        size: 18,
+                        color: AppColors.g600,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _hidden ? 'إظهار' : 'إخفاء',
+                        style: const TextStyle(
+                            fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.g600),
+                      ),
+                    ],
+                  ),
                 )
               : null,
           enabledBorder: OutlineInputBorder(
