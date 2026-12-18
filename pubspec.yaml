@@ -20,6 +20,10 @@ dependencies:
   http: ^1.2.2
   supabase_flutter: ^2.8.0
 
+# app_links 6.4+ requires the Flutter 3.27 plugin DSL; this project is on 3.24.5.
+dependency_overrides:
+  app_links: 6.3.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

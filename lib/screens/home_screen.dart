@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
@@ -31,6 +32,51 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // ترحيب مرة واحدة بعد أول تثبيت (وبعد أول تسجيل دخول، لأن الرئيسية مش بتظهر قبل كده).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeWelcome());
+  }
+
+  Future<void> _maybeWelcome() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_welcomeKey) == true) return;
+      await prefs.setBool(_welcomeKey, true);
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: const Text('أهلاً بيك في نخيل',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+        content: const Text(
+          'صوّر النخلة، والتطبيق يقولك اسمها وحالتها وخطة العلاج. '
+          'وكل فحص بيتسجل في ملف النخلة عشان تتابعها.',
+          style: TextStyle(fontSize: 14, height: 1.7),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('تخطي', style: TextStyle(color: Color(0xFF5C6F66))),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.g700),
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('يلا نبدأ'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static const _welcomeKey = 'nakheel.welcome.seen.v1';
 
   @override
   Widget build(BuildContext context) {

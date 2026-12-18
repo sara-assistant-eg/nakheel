@@ -19,6 +19,7 @@ SCAN = (185, 240, 206)  # #B9F0CE
 HILITE = (251, 215, 154)  # #FBD79A
 
 OUT = '/downloads/nakheel/android/app/src/main/res'
+SAFE_ART_WIDTH = 0.36  # of the 108dp canvas
 DENSITIES = [('mdpi', 1.0), ('hdpi', 1.5), ('xhdpi', 2.0), ('xxhdpi', 3.0), ('xxxhdpi', 4.0)]
 
 
@@ -138,7 +139,10 @@ def art_on(canvas_px, art_fraction, background, rounded=None, circle=False):
 
 def foreground(canvas_px, mono=False):
     img = Image.new('RGBA', (canvas_px, canvas_px), (0, 0, 0, 0))
-    canvas_units = 0.60 * canvas_px / (560.0 / 1024.0)
+    # safe zone: the whole mark (brackets included) has to sit inside the inner
+    # 66dp circle of the 108dp adaptive canvas, so its diagonal must be <= 66dp.
+    # art is 560 x 660 in the 1024 viewBox, ratio 1.179 -> diagonal 1.546 * width.
+    canvas_units = SAFE_ART_WIDTH * canvas_px / (560.0 / 1024.0)
     m = mark(int(round(canvas_units)), mono=mono)
     off = (canvas_px - m.size[0]) // 2
     img.alpha_composite(m, (max(0, off), max(0, off)))
