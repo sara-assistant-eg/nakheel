@@ -583,6 +583,8 @@ addEventListener('resize',fit);fit();
 let cur=1;
 const _h=location.hash.match(/^#p([1-4])$/);
 if(_h){document.getElementById('p1').classList.remove('on');cur=+_h[1];document.getElementById('p'+cur).classList.add('on');}
+const _h=location.hash.match(/^#p([1-4])$/);
+if(_h){document.getElementById('p1').classList.remove('on');cur=+_h[1];document.getElementById('p'+cur).classList.add('on');}
 function go(n){ if(n===cur) return;
   document.getElementById('p'+cur).classList.remove('on');
   cur=n; document.getElementById('p'+cur).classList.add('on');

@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../auth/session_scope.dart';
+import '../config.dart';
+import '../models/diagnosis_record.dart';
+import '../models/order.dart';
+import '../services/storage/store_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/primary_cta.dart';
+import 'order_done_screen.dart';
 
-/// الشاشة 4 في design/04-order.png
-/// TODO: إنشاء الطلب عبر ApiClient.createOrder — لسه مش متوصّل.
+/// تأكيد الطلب. الطلب بيتحفظ فعلًا على الجهاز وبيظهر في "طلباتي".
 class OrderScreen extends StatefulWidget {
-  const OrderScreen({super.key});
+  const OrderScreen({super.key, required this.record});
+
+  final DiagnosisRecord record;
 
   @override
   State<OrderScreen> createState() => _OrderScreenState();
@@ -14,9 +21,73 @@ class OrderScreen extends StatefulWidget {
 
 class _OrderScreenState extends State<OrderScreen> {
   int _slot = 0;
-  bool _engineerVisit = true;
+  bool _visit = true;
+  bool _busy = false;
+  String _address = '';
 
-  int get _total => 340 + (_engineerVisit ? 150 : 0) + 25;
+  static const _slots = [
+    ('بكرة', '8 – 11 ص'),
+    ('بكرة', '4 – 7 م'),
+    ('الحد', '8 – 11 ص'),
+  ];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_address.isEmpty) {
+      _address = SessionScope.maybeOf(context)?.address ?? 'أبو الريش قبلي — أسوان';
+    }
+  }
+
+  int get _productPrice => widget.record.diagnosis.product?.priceEgp ?? 0;
+  int get _total => _productPrice + (_visit ? AppConfig.visitFee : 0) + AppConfig.deliveryFee;
+
+  Future<void> _editAddress() async {
+    final c = TextEditingController(text: _address);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('عنوان التوصيل', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+        content: TextField(
+          controller: c,
+          maxLines: 2,
+          decoration: const InputDecoration(hintText: 'الحوض / القرية / علامة مميزة'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حفظ')),
+        ],
+      ),
+    );
+    if (ok == true && c.text.trim().isNotEmpty) {
+      setState(() => _address = c.text.trim());
+    }
+  }
+
+  Future<void> _confirm() async {
+    setState(() => _busy = true);
+    final slot = '${_slots[_slot].$1} · ${_slots[_slot].$2}';
+    final lines = <OrderLine>[
+      OrderLine(name: widget.record.diagnosis.product!.name, qty: 1, price: _productPrice),
+      if (_visit) const OrderLine(name: 'زيارة مهندس', qty: 1, price: AppConfig.visitFee),
+      const OrderLine(name: 'التوصيل للحوض', qty: 1, price: AppConfig.deliveryFee),
+    ];
+    final order = Order(
+      id: newId('order'),
+      title: widget.record.diagnosis.product!.name,
+      lines: lines,
+      total: _total,
+      address: _address,
+      slot: slot,
+      createdAt: DateTime.now(),
+    );
+    await StoreScope.of(context).addOrder(order);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => OrderDoneScreen(order: order)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +99,51 @@ class _OrderScreenState extends State<OrderScreen> {
             ListView(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               children: [
-                const _Bar(),
-                const _Card(
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      IconButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.chevron_right)),
+                      const Expanded(
+                        child: Text('تأكيد الطلب',
+                            style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+                      ),
+                    ],
+                  ),
+                ),
+                _Card(
                   title: 'التوصيل لـ',
                   action: 'تعديل',
-                  child: _Address(),
+                  onAction: _editAddress,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEDE7D7),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(Icons.place_outlined, color: AppColors.g700),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_address,
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 2),
+                            const Text('التوصيل على الحوض — مش على البيت',
+                                style: TextStyle(
+                                    fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 _Card(
                   title: 'ميعاد التوصيل',
@@ -40,12 +151,12 @@ class _OrderScreenState extends State<OrderScreen> {
                     children: [
                       Row(
                         children: [
-                          for (var i = 0; i < 3; i++) ...[
+                          for (var i = 0; i < _slots.length; i++) ...[
                             if (i > 0) const SizedBox(width: 8),
                             Expanded(
                               child: _Slot(
-                                day: ['بكرة', 'بكرة', 'الحد'][i],
-                                hours: ['8 – 11 ص', '4 – 7 م', '8 – 11 ص'][i],
+                                day: _slots[i].$1,
+                                hours: _slots[i].$2,
                                 selected: _slot == i,
                                 onTap: () => setState(() => _slot = i),
                               ),
@@ -58,13 +169,12 @@ class _OrderScreenState extends State<OrderScreen> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          Expanded(
+                          const Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              children: const [
+                              children: [
                                 Text('زيارة مهندس مع التوصيل',
-                                    style: TextStyle(
-                                        fontSize: 12.5, fontWeight: FontWeight.w800)),
+                                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
                                 Text('يفحص 6 نخلات + يوريك طريقة الحقن',
                                     style: TextStyle(
                                         fontSize: 10.5,
@@ -74,9 +184,9 @@ class _OrderScreenState extends State<OrderScreen> {
                             ),
                           ),
                           Switch(
-                            value: _engineerVisit,
+                            value: _visit,
                             activeColor: AppColors.g600,
-                            onChanged: (v) => setState(() => _engineerVisit = v),
+                            onChanged: (v) => setState(() => _visit = v),
                           ),
                         ],
                       ),
@@ -88,7 +198,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   child: Column(
                     children: [
                       _PayRow(label: 'الدفع عند الاستلام', selected: true),
-                      _PayRow(label: 'محفظة إلكترونية', selected: false),
+                      _PayRow(label: 'محفظة إلكترونية (قريبًا)', selected: false),
                     ],
                   ),
                 ),
@@ -96,9 +206,9 @@ class _OrderScreenState extends State<OrderScreen> {
                   title: 'ملخص الطلب',
                   child: Column(
                     children: [
-                      const _SumRow('محلول حقن النخيل × 1', '340 ج.م'),
-                      if (_engineerVisit) const _SumRow('زيارة مهندس', '150 ج.م'),
-                      const _SumRow('التوصيل للحوض', '25 ج.م'),
+                      _SumRow('${widget.record.diagnosis.product!.name} × 1', '$_productPrice ج.م'),
+                      if (_visit) _SumRow('زيارة مهندس', '${AppConfig.visitFee} ج.م'),
+                      _SumRow('التوصيل للحوض', '${AppConfig.deliveryFee} ج.م'),
                       const Divider(height: 20, color: AppColors.line),
                       _SumRow('الإجمالي', '$_total ج.م', bold: true),
                     ],
@@ -112,14 +222,9 @@ class _OrderScreenState extends State<OrderScreen> {
               right: 0,
               bottom: 0,
               child: PrimaryCta(
-                label: 'أكّد الطلب',
+                label: _busy ? 'بيتحفظ…' : 'أكّد الطلب',
                 amountEgp: _total,
-                onPressed: () {
-                  // TODO: ApiClient.createOrder(...)
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('الطلب لسه مش متوصّل بالباك-إند')),
-                  );
-                },
+                onPressed: _busy ? null : _confirm,
               ),
             ),
           ],
@@ -129,34 +234,13 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 }
 
-class _Bar extends StatelessWidget {
-  const _Bar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          IconButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.chevron_right)),
-          const Expanded(
-            child: Text('تأكيد الطلب',
-                style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _Card extends StatelessWidget {
-  const _Card({required this.title, required this.child, this.action});
+  const _Card({required this.title, required this.child, this.action, this.onAction});
 
   final String title;
   final Widget child;
   final String? action;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -176,9 +260,12 @@ class _Card extends StatelessWidget {
             children: [
               Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
               if (action != null)
-                Text(action!,
-                    style: const TextStyle(
-                        fontSize: 11, color: AppColors.g600, fontWeight: FontWeight.w700)),
+                GestureDetector(
+                  onTap: onAction,
+                  child: Text(action!,
+                      style: const TextStyle(
+                          fontSize: 11, color: AppColors.g600, fontWeight: FontWeight.w700)),
+                ),
             ],
           ),
           const SizedBox(height: 10),
@@ -189,48 +276,8 @@ class _Card extends StatelessWidget {
   }
 }
 
-class _Address extends StatelessWidget {
-  const _Address();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: const Color(0xFFEDE7D7),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: const Icon(Icons.place_outlined, color: AppColors.g700),
-        ),
-        const SizedBox(width: 10),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('حوض 7 — أبو الريش قبلي',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
-              SizedBox(height: 2),
-              Text('بعد مسجد القرية بـ 300 م · أسوان',
-                  style: TextStyle(
-                      fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _Slot extends StatelessWidget {
-  const _Slot({
-    required this.day,
-    required this.hours,
-    required this.selected,
-    required this.onTap,
-  });
+  const _Slot({required this.day, required this.hours, required this.selected, required this.onTap});
 
   final String day;
   final String hours;
@@ -246,8 +293,7 @@ class _Slot extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: selected ? AppColors.g600 : AppColors.line,
-              width: selected ? 1.5 : 1),
+              color: selected ? AppColors.g600 : AppColors.line, width: selected ? 1.5 : 1),
           color: selected ? const Color(0xFFF2F8F4) : Colors.transparent,
         ),
         child: Column(
@@ -282,7 +328,11 @@ class _PayRow extends StatelessWidget {
           Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
               size: 20, color: selected ? AppColors.g600 : const Color(0xFFD8D2C4)),
           const SizedBox(width: 10),
-          Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          Text(label,
+              style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? AppColors.ink : AppColors.muted)),
         ],
       ),
     );

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نخيل — تشخيص أمراض نخيل البلح</title>
+<meta name="description" content="نخيل: تطبيق أندرويد لمشتل واحد في أسوان — تصوير النخلة، تشخيص محلي، طلب العلاج، وملف لكل نخلة.">
+<meta property="og:title" content="نخيل — تشخيص أمراض نخيل البلح">
+<meta property="og:description" content="تطبيق أندرويد لمشتل واحد في أسوان. تشخيص محلي من صورة، طلب علاج، وملف لكل نخلة.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root{
+    --green-900:#0E3527;
+    --green-800:#124532;
+    --green-700:#1B6A4C;
+    --green-100:#DCEBE2;
+    --sand:#F6F2EA;
+    --amber:#E0A24A;
+    --ink:#12211B;
+    --muted:#5C6F66;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Cairo","Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+    background:var(--sand);
+    color:var(--ink);
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header{
+    background:linear-gradient(160deg,var(--green-900),var(--green-800) 60%,#17563D);
+    color:#fff;padding:36px 0 44px;
+    border-bottom:4px solid var(--amber);
+  }
+  .brand{display:flex;align-items:center;gap:16px}
+  .brand img{width:76px;height:76px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  .brand h1{font-size:2rem;margin:0;font-weight:700;letter-spacing:0}
+  .brand p{margin:2px 0 0;color:#C9DED4;font-size:.95rem}
+  .hero{margin-top:26px}
+  .hero h2{font-size:1.45rem;margin:0 0 8px;font-weight:700;line-height:1.5}
+  .hero p{margin:0;color:#D5E7DF;font-size:1.02rem;max-width:38rem}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:24px}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--amber);color:#2A1A05;text-decoration:none;
+    font-weight:700;font-size:1.08rem;padding:15px 26px;border-radius:14px;
+    box-shadow:0 10px 26px rgba(224,162,74,.32);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(224,162,74,.4)}
+  .btn svg{width:22px;height:22px}
+  .meta{color:#B9D3C8;font-size:.92rem}
+  .pill{
+    display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    color:#EAF4EF;padding:5px 12px;border-radius:999px;font-size:.85rem;margin-inline-end:8px;
+  }
+  main{padding:38px 0 10px}
+  section{background:#fff;border-radius:20px;padding:26px 24px;margin-bottom:22px;box-shadow:0 1px 2px rgba(18,33,27,.06),0 8px 24px rgba(18,33,27,.05)}
+  h3{font-size:1.2rem;margin:0 0 14px;font-weight:700;color:var(--green-900)}
+  ol.steps{margin:0;padding-inline-start:22px}
+  ol.steps li{margin-bottom:12px}
+  ol.steps li b{color:var(--green-900)}
+  .warn{
+    background:#FFF6E5;border:1px solid #F0D9A8;border-radius:14px;padding:14px 16px;
+    font-size:.95rem;color:#6B4E12;margin-top:16px
+  }
+  .features{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .feature{background:var(--green-100);border-radius:14px;padding:14px 16px}
+  .feature b{display:block;color:var(--green-900);margin-bottom:4px}
+  .feature span{font-size:.92rem;color:#3C534A}
+  .changelog{list-style:none;margin:0;padding:0}
+  .changelog li{padding:12px 0;border-bottom:1px dashed #E3E8E4}
+  .changelog li:last-child{border-bottom:0;padding-bottom:0}
+  .ver{display:inline-block;background:var(--green-900);color:#fff;border-radius:8px;padding:2px 10px;font-size:.82rem;margin-inline-end:8px;vertical-align:middle}
+  .ver.old{background:#8A9A93}
+  .changelog small{color:var(--muted);display:block;margin-top:2px}
+  .honest{border-inline-start:4px solid var(--amber);padding-inline-start:14px;color:#3C534A;font-size:.95rem}
+  footer{text-align:center;color:var(--muted);font-size:.88rem;padding:10px 0 46px}
+  footer a{color:var(--green-700)}
+  @media (max-width:560px){
+    .brand h1{font-size:1.6rem}
+    .hero h2{font-size:1.22rem}
+    .features{grid-template-columns:1fr}
+    section{padding:22px 18px}
+    .btn{width:100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <img src="icon.png" alt="أيقونة تطبيق نخيل" width="76" height="76">
+      <div>
+        <h1>نخيل</h1>
+        <p>تشخيص أمراض نخيل البلح — مشتل واحد في أسوان</p>
+      </div>
+    </div>
+    <div class="hero">
+      <h2>صوّر النخلة، اطمن على حالتها، واطلب العلاج من نفس الشاشة.</h2>
+      <p>تطبيق أندرويد للمشتل: ملف لكل نخلة، تشخيص من الصورة، وطلبات توصيل. عربي بالكامل، وبيشتغل من غير إنترنت.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://github.com/sara-assistant-eg/nakheel/releases/download/v0.3.0/nakheel-0.3.0.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+          نزّل التطبيق (APK)
+        </a>
+        <div class="meta">
+          <span class="pill">الإصدار 0.3.0</span>
+          <span class="pill">18 ديسمبر 2026</span>
+          <span class="pill">أندرويد 5+</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h3>إزاي تركّب التطبيق على الموبايل</h3>
+    <ol class="steps">
+      <li><b>نزّل الملف</b> من زرار التحميل فوق (اسمه <code>nakheel-0.3.0.apk</code>، حوالي 20 ميجا). لو المتصفح حذّرك إن الملف ممكن يضر الجهاز، اختار <b>تنزيل على أي حال</b> — ده تحذير عام لأي ملف مش من Google Play.</li>
+      <li>افتح <b>الإعدادات ← التطبيقات ← الوصول الخاص</b> (أو «تثبيت تطبيقات غير معروفة») واسمح للمتصفح أو لمدير الملفات إنه يثبّت تطبيقات.</li>
+      <li>افتح الملف من <b>التنزيلات</b> واضغط <b>تثبيت</b>. لو ظهر تحذير Play Protect، اضغط <b>تثبيت على أي حال</b>.</li>
+      <li>افتح التطبيق، اعمل حساب بالاسم ورقم الواتساب، وابدأ.</li>
+    </ol>
+    <div class="warn">
+      الملف موقّع بمفتاح تطوير، عشان كده مش متاح على Google Play. لو نزّلت نسخة أحدث بعدين، ثبّتها فوق القديمة وهتحدّث نفسها من غير ما تضيع بياناتك.
+    </div>
+  </section>
+
+  <section>
+    <h3>إيه اللي جوه</h3>
+    <div class="features">
+      <div class="feature"><b>تصوير النخلة</b><span>كاميرا الموبايل أو من المعرض، مع معالجة لأي خطأ في الصلاحيات.</span></div>
+      <div class="feature"><b>تشخيص من الصورة</b><span>محرك محلي بيقارن الصورة بأعراض سوسة النخيل الحمراء والبيوضة، وبيقول بوضوح إنه محلي.</span></div>
+      <div class="feature"><b>ملف لكل نخلة</b><span>اسم النخلة، تاريخ الزراعة، وكل تشخيص بيتسجل في تاريخها.</span></div>
+      <div class="feature"><b>طلبات وتوصيل</b><span>طلب العلاج أو زيارة فنية، والطلبات محفوظة وبتظهر في قائمة.</span></div>
+      <div class="feature"><b>حساب محلي</b><span>كلمة السر متخزّنة مشفّرة (PBKDF2)، مش نص صريح، والجلسة بتفضل مفتوحة.</span></div>
+      <div class="feature"><b>تحديث من داخل التطبيق</b><span>بيقرا ملف الإصدار، ولو فيه نسخة أحدث بيظهر بانر ينزّلها ويثبّتها.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>آخر التحديثات</h3>
+    <ul class="changelog">
+      <li>
+        <span class="ver">0.3.0</span> <b>18 ديسمبر 2026</b>
+        <small>كاميرا حقيقية، حسابات محلية مشفّرة، حفظ الطلبات والنخل، محرك تشخيص محلي + سكة جاهزة لمحرك سحابي، فحص تحديث، وأيقونة أندرويد كاملة.</small>
+      </li>
+      <li>
+        <span class="ver old">0.1.0</span> <b>18 ديسمبر 2026</b>
+        <small>أول نسخة: الشاشات الأربعة (الرئيسية، الكاميرا، نتيجة التشخيص، الطلب) بتصميم عربي RTL وبيانات مشتل تجريبية.</small>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h3>ملاحظة صريحة</h3>
+    <p class="honest">
+      التشخيص في النسخة الحالية بيتم على الموبايل بمحرك محلي مبني على أعراض ظاهرة في الصور، ومكتوب في شاشة النتيجة «محرك محلي — مش ذكاء اصطناعي». مفيش خدمة تشخيص سحابية متوصّلة، ومفيش دفع إلكتروني: الدفع عند التوصيل أو في المشتل. التطبيق لمشتل واحد، مش منصة لمشاتل متعددة.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    نخيل — مشروع لمشتل البستان، أسوان · <a href="https://github.com/sara-assistant-eg/nakheel">الكود على GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

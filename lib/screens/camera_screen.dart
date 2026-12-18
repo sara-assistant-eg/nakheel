@@ -1,101 +1,201 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../theme/app_theme.dart';
 import 'diagnosis_screen.dart';
 
-/// الشاشة 2 في design/02-camera.png
-/// TODO: image_picker + إطار توجيه + رفع الصورة. الكاميرا الحقيقية لسه مش متوصلة.
-class CameraScreen extends StatelessWidget {
-  const CameraScreen({super.key});
+/// شاشة التصوير. بتفتح كاميرا الموبايل الحقيقية عن طريق image_picker،
+/// وبتستخدم المعرض كبديل. مفيش نتيجة بتطلع من غير صورة.
+class CameraScreen extends StatefulWidget {
+  const CameraScreen({super.key, this.picker});
+
+  final ImagePicker? picker;
+
+  @override
+  State<CameraScreen> createState() => _CameraScreenState();
+}
+
+class _CameraScreenState extends State<CameraScreen> {
+  late final ImagePicker _picker = widget.picker ?? ImagePicker();
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _capture(ImageSource source) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final shot = await _picker.pickImage(
+        source: source,
+        imageQuality: 82,
+        maxWidth: 1600,
+      );
+      if (!mounted) return;
+      if (shot == null) {
+        setState(() => _busy = false);
+        return;
+      }
+      final file = File(shot.path);
+      if (!await file.exists() || await file.length() == 0) {
+        setState(() {
+          _busy = false;
+          _error = 'الصورة اتاخدت بس مش مقروءة — جرّب تاني';
+        });
+        return;
+      }
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => DiagnosisScreen(imagePath: shot.path)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = source == ImageSource.camera
+            ? 'مش قادر أفتح الكاميرا. اتأكد إن صلاحية الكاميرا مفتوحة للتطبيق، أو استخدم المعرض.'
+            : 'مش قادر أفتح المعرض على الجهاز ده.';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // TODO: CameraPreview بدل الخلفية
-          Container(color: const Color(0xFF12301F)),
-          const _TopBar(),
-          const Center(child: _Reticle()),
-          const Positioned(
-            left: 0,
-            right: 0,
-            top: 430,
-            child: Column(
-              children: [
-                Text('خلّي الجذع في النص',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w800)),
-                SizedBox(height: 5),
-                Text('قرّب من مكان النشارة أو السعف الأصفر',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFFD9EDE2), fontSize: 11.5)),
-              ],
-            ),
-          ),
-          Positioned(
-            bottom: 34,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const _SideButton(icon: Icons.photo_library_outlined),
-                const SizedBox(width: 34),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const DiagnosisScreen()),
+      backgroundColor: const Color(0xFF0A241B),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _GlassButton(
+                    icon: Icons.close_rounded,
+                    onTap: () => Navigator.of(context).maybePop(),
                   ),
-                  child: Container(
-                    width: 78,
-                    height: 78,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(color: Colors.white.withOpacity(0.28), spreadRadius: 5),
-                      ],
-                    ),
-                    alignment: Alignment.center,
-                    child: Container(
-                      width: 62,
-                      height: 62,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF0B2B20), width: 2),
+                  const Text('فحص نخلة',
+                      style: TextStyle(
+                          color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w800)),
+                  const SizedBox(width: 40),
+                ],
+              ),
+              const Spacer(),
+              Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(40),
+                  border: Border.all(color: Colors.white.withOpacity(.22), width: 1.6),
+                  color: Colors.white.withOpacity(.04),
+                ),
+                child: const Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.center_focus_strong_outlined, size: 54, color: Color(0xFFB9F0CE)),
+                    SizedBox(height: 12),
+                    Text('صوّر الجذع أو السعف',
+                        style: TextStyle(
+                            color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'الكاميرا هتفتح على الموبايل. قرّب من مكان النشارة أو السعف الأصفر، وخلّي الضوء على النهار.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: Color(0xFFCFE3D8), fontSize: 12.5, height: 1.9, fontWeight: FontWeight.w600),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF3A1D17),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFF6B3A2E)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, size: 16, color: Color(0xFFF0B0A0)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(_error!,
+                            style: const TextStyle(
+                                color: Color(0xFFF0C4B8),
+                                fontSize: 11.5,
+                                height: 1.7,
+                                fontWeight: FontWeight.w600)),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 34),
-                const _SideButton(icon: Icons.mic_none_rounded),
               ],
-            ),
+              const Spacer(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _GlassButton(
+                    icon: Icons.photo_library_outlined,
+                    onTap: _busy ? null : () => _capture(ImageSource.gallery),
+                    size: 52,
+                  ),
+                  const SizedBox(width: 30),
+                  GestureDetector(
+                    onTap: _busy ? null : () => _capture(ImageSource.camera),
+                    child: Container(
+                      width: 82,
+                      height: 82,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(color: Colors.white.withOpacity(.25), spreadRadius: 6),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: _busy
+                          ? const SizedBox(
+                              width: 26,
+                              height: 26,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2.6, color: AppColors.g800))
+                          : Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: const Color(0xFF0B2B20), width: 2),
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(width: 30),
+                  _GlassButton(
+                    icon: Icons.mic_none_rounded,
+                    onTap: _busy
+                        ? null
+                        : () => ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('الوصف بالصوت مش مبني في النسخة دي — التصوير شغّال.'),
+                              ),
+                            ),
+                    size: 52,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'لو الكاميرا مش متاحة، استخدم زر المعرض على الشمال.',
+                style: TextStyle(color: Color(0xFF8FB0A0), fontSize: 10.5, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 12),
+            ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const _GlassButton(icon: Icons.close_rounded),
-            const Text('فحص نخلة',
-                style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-            const _GlassButton(icon: Icons.bolt_outlined),
-          ],
         ),
       ),
     );
@@ -103,81 +203,26 @@ class _TopBar extends StatelessWidget {
 }
 
 class _GlassButton extends StatelessWidget {
-  const _GlassButton({required this.icon});
+  const _GlassButton({required this.icon, this.onTap, this.size = 40});
 
   final IconData icon;
+  final VoidCallback? onTap;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.16),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.22)),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(.14),
+          borderRadius: BorderRadius.circular(size * 0.35),
+          border: Border.all(color: Colors.white.withOpacity(.2)),
+        ),
+        child: Icon(icon, color: Colors.white, size: size * 0.44),
       ),
-      child: Icon(icon, color: Colors.white, size: 18),
     );
   }
-}
-
-class _SideButton extends StatelessWidget {
-  const _SideButton({required this.icon});
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 52,
-      height: 52,
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.18),
-        borderRadius: BorderRadius.circular(17),
-      ),
-      child: Icon(icon, color: Colors.white, size: 20),
-    );
-  }
-}
-
-/// إطار التوجيه — أربع زوايا.
-class _Reticle extends StatelessWidget {
-  const _Reticle();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 250,
-      height: 250,
-      child: CustomPaint(painter: _ReticlePainter()),
-    );
-  }
-}
-
-class _ReticlePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = Colors.white.withOpacity(0.95)
-      ..strokeWidth = 3.5
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    const arm = 44.0;
-    // TODO: تحريك الإطار حسب اكتشاف حدود النخلة
-    for (final corner in [
-      Offset.zero,
-      Offset(size.width, 0),
-      Offset(0, size.height),
-      Offset(size.width, size.height),
-    ]) {
-      final dx = corner.dx == 0 ? 1 : -1;
-      final dy = corner.dy == 0 ? 1 : -1;
-      canvas.drawLine(corner, corner.translate(arm * dx, 0), p);
-      canvas.drawLine(corner, corner.translate(0, arm * dy), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
