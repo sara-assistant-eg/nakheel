@@ -35,7 +35,8 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     try {
       final account = await AuthScope.of(context)
-          .signIn(email: _email.text, password: _password.text);
+          .signIn(
+            email: _email.text.trim(), password: _password.text.trim());
       if (!mounted) return;
       widget.onSignedIn?.call(account);
       Navigator.of(context).popUntil((r) => r.isFirst);

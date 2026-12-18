@@ -1,6 +1,6 @@
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "date": "2026-12-18",
-  "notes": "حسابات على السيرفر (إيميل + باسورد) ومزامنة الطلبات والنخل والفحوصات مع قاعدة بيانات محمية بـ RLS، مع الكاميرا والمحرك المحلي من 0.3.0.",
-  "apk": "https://github.com/sara-assistant-eg/nakheel/releases/download/v0.4.0/nakheel-0.4.0.apk"
+  "notes": "عين لإظهار كلمة السر في الدخول والتسجيل، وتنظيف المسافات من الإيميل، ورسائل خطأ واضحة لكل حالة.",
+  "apk": "https://github.com/sara-assistant-eg/nakheel/releases/download/v0.4.1/nakheel-0.4.1.apk"
 }

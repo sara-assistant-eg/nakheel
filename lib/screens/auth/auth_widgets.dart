@@ -57,7 +57,7 @@ class GoogleButton extends StatelessWidget {
   }
 }
 
-class AuthField extends StatelessWidget {
+class AuthField extends StatefulWidget {
   const AuthField({
     super.key,
     required this.controller,
@@ -78,25 +78,46 @@ class AuthField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   @override
+  State<AuthField> createState() => _AuthFieldState();
+}
+
+class _AuthFieldState extends State<AuthField> {
+  /// كلمة السر مخفية في الأول، والعين بتوريها من غير ما تلمس النص.
+  bool _hidden = true;
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
-        controller: controller,
-        keyboardType: keyboard,
-        obscureText: obscure,
-        textInputAction: textInputAction,
-        onSubmitted: onSubmitted,
+        controller: widget.controller,
+        keyboardType: widget.keyboard,
+        obscureText: widget.obscure && _hidden,
+        autocorrect: false,
+        enableSuggestions: false,
+        textInputAction: widget.textInputAction,
+        onSubmitted: widget.onSubmitted,
         textDirection: TextDirection.rtl,
         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
+          labelText: widget.label,
+          hintText: widget.hint,
           filled: true,
           fillColor: Colors.white,
           labelStyle: const TextStyle(fontSize: 12.5, color: AppColors.muted),
           hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFFB6BFB8)),
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          suffixIcon: widget.obscure
+              ? IconButton(
+                  tooltip: _hidden ? 'إظهار كلمة السر' : 'إخفاء كلمة السر',
+                  icon: Icon(
+                    _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                    size: 20,
+                    color: AppColors.muted,
+                  ),
+                  onPressed: () => setState(() => _hidden = !_hidden),
+                )
+              : null,
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: AppColors.line, width: 1.4),

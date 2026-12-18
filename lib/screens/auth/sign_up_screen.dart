@@ -46,11 +46,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
     try {
       final account = await AuthScope.of(context).signUp(
         name: _name.text,
-        email: _email.text,
+        email: _email.text.trim(),
         phone: _phone.text,
         job: _job.text,
         address: _address.text,
-        password: _password.text,
+        password: _password.text.trim(),
       );
       if (!mounted) return;
       widget.onSignedIn?.call(account);

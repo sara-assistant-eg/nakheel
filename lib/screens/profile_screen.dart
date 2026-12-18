@@ -92,7 +92,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            'الإصدار 0.4.0',
+            'الإصدار 0.4.1',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 10.5, color: Color(0xFF9AA79F), fontWeight: FontWeight.w700),
           ),
