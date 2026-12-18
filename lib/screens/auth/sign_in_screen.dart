@@ -41,6 +41,8 @@ class _SignInScreenState extends State<SignInScreen> {
       Navigator.of(context).popUntil((r) => r.isFirst);
     } on AuthFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = 'مش قادر أدخل: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

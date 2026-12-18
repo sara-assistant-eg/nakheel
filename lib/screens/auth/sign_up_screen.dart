@@ -57,6 +57,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       Navigator.of(context).popUntil((r) => r.isFirst);
     } on AuthFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = 'مش قادر أعمل الحساب: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

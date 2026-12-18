@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../services/auth/auth_repository.dart';
 import 'auth_widgets.dart';
 import 'sign_in_screen.dart';
 import 'sign_up_screen.dart';
 
 /// أول شاشة قبل الدخول: جوجل (ديمو) أو بريد.
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({super.key, this.onSignedIn});
+
+  /// لازم تتوصّل من فوق، وإلا الدخول بينجح والتطبيق يفضل على شاشة الترحيب.
+  final ValueChanged<Account>? onSignedIn;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +58,7 @@ class WelcomeScreen extends StatelessWidget {
                   height: 54,
                   child: ElevatedButton(
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                      MaterialPageRoute(builder: (_) => SignUpScreen(onSignedIn: onSignedIn)),
                     ),
                     child: const Text('اعمل حساب جديد'),
                   ),
@@ -64,7 +68,7 @@ class WelcomeScreen extends StatelessWidget {
                   height: 54,
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SignInScreen()),
+                      MaterialPageRoute(builder: (_) => SignInScreen(onSignedIn: onSignedIn)),
                     ),
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: Colors.white.withOpacity(.35), width: 1.5),

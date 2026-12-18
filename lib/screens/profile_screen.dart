@@ -86,9 +86,15 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           const Text(
-            'الحساب على الجهاز بس — مفيش سيرفر في النسخة دي.',
+            'الحساب على السيرفر (Supabase) — نفس الحساب بيفتح على الموبايل والويب.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 10.5, color: Color(0xFF9AA79F), fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'الإصدار 0.4.0',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 10.5, color: Color(0xFF9AA79F), fontWeight: FontWeight.w700),
           ),
         ],
       ),

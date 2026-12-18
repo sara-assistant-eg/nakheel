@@ -31,7 +31,9 @@ Future<void> main() async {
       repository = SupabaseAuthRepository(client);
       store.attachSync(SupabaseSync(client));
     } catch (_) {
-      // مفيش نت أو المشروع مش متاح: نكمل محليًا.
+      // السيرفر متظبّط بس مش موصول: مينفعش نرجع للتخزين المحلي، لأن الحساب
+      // مش موجود عليه وهتبقى الرسالة "كلمة السر غلط" وهي غلط.
+      repository = const ServerUnreachableAuth();
     }
   }
 
@@ -68,6 +70,12 @@ class _NakheelAppState extends State<NakheelApp> {
     });
   }
 
+  /// الدخول أو التسجيل بينجح على السيرفر، والتطبيق لازم يعرف فورًا.
+  void _onSignedIn(Account account) {
+    if (!mounted) return;
+    setState(() => _account = account);
+  }
+
   Future<void> _signOut() async {
     await widget.repository.signOut();
     if (!mounted) return;
@@ -81,7 +89,7 @@ class _NakheelAppState extends State<NakheelApp> {
     if (_loading) {
       home = const Scaffold(body: Center(child: CircularProgressIndicator()));
     } else if (account == null) {
-      home = const WelcomeScreen();
+      home = WelcomeScreen(onSignedIn: _onSignedIn);
     } else {
       home = HomeScreen(account: account, onSignOut: _signOut);
     }
@@ -113,4 +121,33 @@ class _NakheelAppState extends State<NakheelApp> {
       child: StoreScope(store: widget.store, child: app),
     );
   }
+}
+
+/// لما Supabase يبقى متظبّط بس مش موصول: بنقول للمستخدم الحقيقة بدل
+/// ما نظهر له "كلمة السر غلط".
+class ServerUnreachableAuth implements AuthRepository {
+  const ServerUnreachableAuth();
+
+  static const _message = 'مش قادر أوصل للسيرفر. اتأكد من الإنترنت وجرّب تاني.';
+
+  @override
+  Future<Account?> currentAccount() async => null;
+
+  @override
+  Future<Account> signIn({required String email, required String password}) async =>
+      throw const AuthFailure(_message);
+
+  @override
+  Future<Account> signUp({
+    required String name,
+    required String email,
+    required String phone,
+    required String job,
+    required String address,
+    required String password,
+  }) async =>
+      throw const AuthFailure(_message);
+
+  @override
+  Future<void> signOut() async {}
 }
