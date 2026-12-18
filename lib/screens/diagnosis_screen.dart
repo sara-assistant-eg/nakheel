@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 
@@ -8,6 +7,7 @@ import '../models/palm.dart';
 import '../services/diagnosis/diagnosis_engine.dart';
 import '../services/diagnosis/engine_selector.dart';
 import '../services/storage/store_scope.dart';
+import '../services/platform/local_image.dart';
 import '../theme/app_theme.dart';
 import '../widgets/primary_cta.dart';
 import 'order_screen.dart';
@@ -219,15 +219,17 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final file = File(path);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       height: 150,
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: AppColors.g100),
       clipBehavior: Clip.antiAlias,
-      child: file.existsSync()
-          ? Image.file(file, fit: BoxFit.cover, width: double.infinity)
-          : const Center(child: Icon(Icons.image_not_supported_outlined, color: AppColors.muted)),
+      child: buildLocalImage(
+        path,
+        fit: BoxFit.cover,
+        fallback: const Center(
+            child: Icon(Icons.image_not_supported_outlined, color: AppColors.muted)),
+      ),
     );
   }
 }

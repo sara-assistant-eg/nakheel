@@ -96,3 +96,26 @@ jobs:
             --title "نخيل 0.4.0 — نسخة أندرويد" \
             --notes "بناء حقيقي من كود 0.4.0 عبر GitHub Actions (Flutter 3.24.5، arm64). موقّع بمفتاح إصدار ثابت — النسخة دي بتتثبّت فوق أي نسخة 0.4.0 جاية بعدها."
           gh release upload v0.4.0 nakheel-0.4.0.apk --clobber
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build web
+        run: flutter build web --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nakheel-web
+          path: build/web
+          retention-days: 30

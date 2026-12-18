@@ -1,9 +1,9 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:image/image.dart' as img;
 
 import '../../models/diagnosis.dart';
+import '../platform/file_bytes.dart';
 import 'diagnosis_engine.dart';
 
 /// محرك محلي بسيط: بيقرا ألوان الصورة (نسبة البني والأصفر والأخضر) وبيختار
@@ -20,12 +20,10 @@ class LocalHeuristicEngine implements DiagnosisEngine {
 
   @override
   Future<EngineResult> analyze({required String imagePath}) async {
-    final file = File(imagePath);
-    if (!await file.exists()) {
+    final bytes = await readBytesAt(imagePath);
+    if (bytes == null || bytes.isEmpty) {
       throw const DiagnosisEngineException('الصورة مش موجودة على الجهاز');
     }
-
-    final bytes = await file.readAsBytes();
     final decoded = img.decodeImage(bytes);
     if (decoded == null) {
       throw const DiagnosisEngineException('مش قادر أقرا الصورة — جرّب صورة تانية');

@@ -1,8 +1,8 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../services/platform/file_bytes.dart';
 import '../theme/app_theme.dart';
 import 'diagnosis_screen.dart';
 
@@ -38,8 +38,8 @@ class _CameraScreenState extends State<CameraScreen> {
         setState(() => _busy = false);
         return;
       }
-      final file = File(shot.path);
-      if (!await file.exists() || await file.length() == 0) {
+      final probe = await readBytesAt(shot.path);
+      if (probe == null || probe.isEmpty) {
         setState(() {
           _busy = false;
           _error = 'الصورة اتاخدت بس مش مقروءة — جرّب تاني';

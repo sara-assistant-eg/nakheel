@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../models/order.dart';
 import '../services/auth/auth_repository.dart';
+import '../services/platform/local_image.dart';
 import '../services/storage/nakheel_store.dart';
 import '../services/update/apk_installer.dart';
 import '../services/update/update_service.dart';
@@ -591,12 +591,14 @@ class _LastCheckCard extends StatelessWidget {
               height: 60,
               child: imagePath.isEmpty
                   ? Container(color: AppColors.g100)
-                  : Image.file(File(imagePath),
+                  : buildLocalImage(
+                      imagePath,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                            color: AppColors.g100,
-                            child: const Icon(Icons.image_outlined, color: AppColors.g600),
-                          )),
+                      fallback: Container(
+                        color: AppColors.g100,
+                        child: const Icon(Icons.image_outlined, color: AppColors.g600),
+                      ),
+                    ),
             ),
           ),
           const SizedBox(width: 12),
