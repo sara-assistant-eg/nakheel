@@ -69,34 +69,6 @@ class StubEngine implements DiagnosisEngine {
         expertName: 'مشتل البستان',
         symptoms: ['نشارة خشب'],
         plan: [TreatmentStep(order: 1, text: 'اقطع السعف')],
-        product: ProductOffer(name: 'محلول حقن النخيل', unit: '1 لتر', priceEgp: 340),
-      );
-}
-
-/// محرك ثابت للاختبار — المحرك الحقيقي متغطّي في engine_test.dart
-/// على صورة حقيقية على الديسك.
-class StubEngine implements DiagnosisEngine {
-  @override
-  String get label => 'محرك محلي (اختبار)';
-
-  @override
-  bool get isLocalOnly => true;
-
-  @override
-  Future<EngineResult> analyze({required String imagePath}) async => const EngineResult(
-        engineLabel: 'محرك محلي (اختبار)',
-        localOnly: true,
-        diagnosis: Diagnosis(
-        id: 'diag-stub',
-        palmId: '',
-        diseaseName: 'سوسة النخيل الحمراء',
-        diseaseNameLatin: 'Rhynchophorus ferrugineus',
-        severity: 'إصابة مبكرة',
-        confidence: 0.86,
-        confirmedByExpert: false,
-        expertName: 'مشتل البستان',
-        symptoms: ['نشارة خشب'],
-        plan: [TreatmentStep(order: 1, text: 'اقطع السعف')],
           product: ProductOffer(name: 'محلول حقن النخيل', unit: '1 لتر', priceEgp: 340),
         ),
       );

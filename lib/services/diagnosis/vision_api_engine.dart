@@ -25,7 +25,7 @@ class VisionApiEngine implements DiagnosisEngine {
   bool get isLocalOnly => false;
 
   @override
-  Future<Diagnosis> analyze({required String imagePath}) async {
+  Future<EngineResult> analyze({required String imagePath}) async {
     // TODO(seam): ارفع الصورة على baseUrl/diagnose مع هيدر Authorization،
     // وحوّل الرد لـ Diagnosis. مفيش تنفيذ لحد ما يبقى فيه مزوّد ومفتاح.
     throw const DiagnosisEngineException(
