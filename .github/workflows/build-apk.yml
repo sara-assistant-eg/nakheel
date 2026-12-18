@@ -64,19 +64,19 @@ jobs:
 
       - name: Name the APK
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk nakheel-0.3.0.apk
-          ls -la nakheel-0.3.0.apk
+          cp build/app/outputs/flutter-apk/app-release.apk nakheel-0.4.0.apk
+          ls -la nakheel-0.4.0.apk
 
       - name: Check the signing certificate
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs nakheel-0.3.0.apk | tee signing.txt
+          "$APKSIGNER" verify --print-certs nakheel-0.4.0.apk | tee signing.txt
           grep -q "CN=Nakheel" signing.txt && echo "signed with the Nakheel release key"
 
       - name: Check the APK carries no secrets
         run: |
           rm -rf apkcheck && mkdir apkcheck && cd apkcheck
-          unzip -q ../nakheel-0.3.0.apk
+          unzip -q ../nakheel-0.4.0.apk
           if grep -rIl -a -E "ghp_[A-Za-z0-9]{20,}|github_pat_|service_role|SUPABASE_SERVICE|plantnet.*key=|sk-[A-Za-z0-9]{20,}" . ; then
             echo "possible secret found in the APK"; exit 1
           fi
@@ -85,14 +85,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nakheel-apk
-          path: nakheel-0.3.0.apk
+          path: nakheel-0.4.0.apk
           retention-days: 90
 
-      - name: Publish to the v0.3.0 release
+      - name: Publish to the v0.4.0 release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v0.3.0 >/dev/null 2>&1 || gh release create v0.3.0 \
-            --title "نخيل 0.3.0 — نسخة أندرويد" \
-            --notes "بناء حقيقي من كود 0.3.0 عبر GitHub Actions (Flutter 3.24.5، arm64). موقّع بمفتاح إصدار ثابت — النسخة دي بتتثبّت فوق أي نسخة 0.3.0 جاية بعدها."
-          gh release upload v0.3.0 nakheel-0.3.0.apk --clobber
+          gh release view v0.4.0 >/dev/null 2>&1 || gh release create v0.4.0 \
+            --title "نخيل 0.4.0 — نسخة أندرويد" \
+            --notes "بناء حقيقي من كود 0.4.0 عبر GitHub Actions (Flutter 3.24.5، arm64). موقّع بمفتاح إصدار ثابت — النسخة دي بتتثبّت فوق أي نسخة 0.4.0 جاية بعدها."
+          gh release upload v0.4.0 nakheel-0.4.0.apk --clobber
