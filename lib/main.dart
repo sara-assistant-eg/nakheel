@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth/auth_scope.dart';
 import 'auth/session_scope.dart';
@@ -9,6 +10,9 @@ import 'services/auth/auth_repository.dart';
 import 'services/auth/key_value_store.dart';
 import 'services/auth/local_auth_repository.dart';
 import 'services/storage/nakheel_store.dart';
+import 'services/supabase/supabase_auth_repository.dart';
+import 'services/supabase/supabase_config.dart';
+import 'services/supabase/supabase_sync.dart';
 import 'services/storage/prefs_store.dart';
 import 'services/storage/store_scope.dart';
 import 'theme/app_theme.dart';
@@ -16,11 +20,23 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = NakheelStore(await PrefsKeyValueStore.open());
+
+  // لو Supabase متظبّط: الحساب على السيرفر والبيانات بتتزامن معاه.
+  // لو لأ (أو الاتصال فشل): التطبيق بيكمل محليًا زي الأول.
+  AuthRepository repository = LocalAuthRepository(SecureKeyValueStore());
+  if (SupabaseConfig.isConfigured) {
+    try {
+      await Supabase.initialize(url: SupabaseConfig.url, anonKey: SupabaseConfig.anonKey);
+      final client = Supabase.instance.client;
+      repository = SupabaseAuthRepository(client);
+      store.attachSync(SupabaseSync(client));
+    } catch (_) {
+      // مفيش نت أو المشروع مش متاح: نكمل محليًا.
+    }
+  }
+
   await store.load();
-  runApp(NakheelApp(
-    repository: LocalAuthRepository(SecureKeyValueStore()),
-    store: store,
-  ));
+  runApp(NakheelApp(repository: repository, store: store));
 }
 
 class NakheelApp extends StatefulWidget {

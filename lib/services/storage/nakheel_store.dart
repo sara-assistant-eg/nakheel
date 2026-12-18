@@ -7,12 +7,24 @@ import '../../models/order.dart';
 import '../../models/palm.dart';
 import '../auth/key_value_store.dart';
 
+/// أي وجهة مزامنة خارجية (Supabase حاليًا). التطبيق بيكتب محليًا الأول،
+/// وبعدين بينادي الوجهة دي لو فيه حساب مسجّل دخول.
+abstract class SyncSink {
+  Future<void> pushOrder(Order order);
+  Future<void> pushPalm(Palm palm);
+  Future<void> pushDiagnosis(DiagnosisRecord record);
+}
+
 /// كل بيانات المستخدم اللي بتفضل بعد ما التطبيق يتقفل:
-/// الطلبات، النخل، وسجل الفحوصات. مفيش سيرفر — كله على الجهاز.
+/// الطلبات، النخل، وسجل الفحوصات. المصدر الأساسي على الجهاز.
 class NakheelStore extends ChangeNotifier {
   NakheelStore(this._store);
 
   final KeyValueStore _store;
+  SyncSink? _sync;
+
+  /// بتتربط وقت التشغيل لو Supabase متظبّط.
+  void attachSync(SyncSink? sync) => _sync = sync;
 
   static const _ordersKey = 'nakheel.orders.v1';
   static const _palmsKey = 'nakheel.palms.v1';
@@ -41,6 +53,7 @@ class NakheelStore extends ChangeNotifier {
     _orders = [order, ..._orders];
     await _writeList(_ordersKey, _orders.map((o) => o.toJson()).toList());
     notifyListeners();
+    await _sync?.pushOrder(order);
     return order;
   }
 
@@ -48,6 +61,7 @@ class NakheelStore extends ChangeNotifier {
     _palms = [..._palms, palm];
     await _writeList(_palmsKey, _palms.map((p) => p.toJson()).toList());
     notifyListeners();
+    await _sync?.pushPalm(palm);
     return palm;
   }
 
@@ -68,6 +82,7 @@ class NakheelStore extends ChangeNotifier {
     _diagnoses = [record, ..._diagnoses].take(30).toList();
     await _writeList(_diagnosesKey, _diagnoses.map((d) => d.toJson()).toList());
     notifyListeners();
+    await _sync?.pushDiagnosis(record);
     return record;
   }
 
