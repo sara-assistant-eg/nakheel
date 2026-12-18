@@ -27,6 +27,26 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Restore the signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "no keystore secret: the build will fall back to debug signing"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > android/nakheel-release.jks
+          {
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=nakheel-release.jks"
+          } > android/key.properties
+          ls -la android/nakheel-release.jks
+
       - name: Versions
         run: flutter --version
 
@@ -47,6 +67,21 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk nakheel-0.3.0.apk
           ls -la nakheel-0.3.0.apk
 
+      - name: Check the signing certificate
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs nakheel-0.3.0.apk | tee signing.txt
+          grep -q "CN=Nakheel" signing.txt && echo "signed with the Nakheel release key"
+
+      - name: Check the APK carries no secrets
+        run: |
+          rm -rf apkcheck && mkdir apkcheck && cd apkcheck
+          unzip -q ../nakheel-0.3.0.apk
+          if grep -rIl -a -E "ghp_[A-Za-z0-9]{20,}|github_pat_|service_role|SUPABASE_SERVICE|plantnet.*key=|sk-[A-Za-z0-9]{20,}" . ; then
+            echo "possible secret found in the APK"; exit 1
+          fi
+          echo "no key patterns found in the APK"
+
       - uses: actions/upload-artifact@v4
         with:
           name: nakheel-apk
@@ -59,5 +94,5 @@ jobs:
         run: |
           gh release view v0.3.0 >/dev/null 2>&1 || gh release create v0.3.0 \
             --title "نخيل 0.3.0 — نسخة أندرويد" \
-            --notes "بناء حقيقي من كود 0.3.0 عبر GitHub Actions (Flutter 3.24.5، arm64، موقّع بمفتاح تطوير للتثبيت اليدوي)."
+            --notes "بناء حقيقي من كود 0.3.0 عبر GitHub Actions (Flutter 3.24.5، arm64). موقّع بمفتاح إصدار ثابت — النسخة دي بتتثبّت فوق أي نسخة 0.3.0 جاية بعدها."
           gh release upload v0.3.0 nakheel-0.3.0.apk --clobber

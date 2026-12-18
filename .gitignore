@@ -13,3 +13,7 @@ ios/Pods/
 # secrets
 *.env
 *.keystore
+
+# signing (never commit)
+android/key.properties
+*.jks
