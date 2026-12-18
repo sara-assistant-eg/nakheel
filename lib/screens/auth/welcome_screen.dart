@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
-import '../services/auth/auth_repository.dart';
+import '../../services/auth/auth_repository.dart';
 import 'auth_widgets.dart';
 import 'sign_in_screen.dart';
 import 'sign_up_screen.dart';
