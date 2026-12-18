@@ -71,12 +71,26 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   String _message(AuthException e) {
-    final m = e.message.toLowerCase();
-    if (m.contains('invalid login')) return 'الإيميل أو كلمة السر غلط.';
-    if (m.contains('already registered') || m.contains('already been registered')) {
-      return 'الإيميل ده متسجل قبل كده. جرّب تدخل.';
+    // بنطابق على الرسالة والكود مع بعض، وبنرجّع سبب حقيقي دايمًا.
+    final m = '${e.message} ${e.code ?? ''}'.toLowerCase();
+    if (m.contains('invalid_credentials') ||
+        m.contains('invalid login') ||
+        (m.contains('invalid') && m.contains('credential'))) {
+      return 'الإيميل أو كلمة السر غلط.';
     }
-    if (m.contains('password')) return 'كلمة السر ضعيفة أو مش مقبولة.';
-    return e.message;
+    if (m.contains('email_not_confirmed') || m.contains('not confirmed')) {
+      return 'الإيميل لسه مش متأكد — افتح اللينك اللي اتبعتلك.';
+    }
+    if (m.contains('already registered') ||
+        m.contains('already been registered') ||
+        m.contains('user_already_exists')) {
+      return 'الإيميل ده متسجل قبل كده — جرّب تدخل بدل ما تعمل حساب.';
+    }
+    if (m.contains('weak_password') ||
+        m.contains('password should be') ||
+        m.contains('password is too short')) {
+      return 'كلمة السر ضعيفة — 6 حروف على الأقل.';
+    }
+    return 'مش قادر أدخل: ${e.message}';
   }
 }
